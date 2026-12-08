@@ -41,7 +41,13 @@ class RadarInterface(RadarInterfaceBase):
       ret.errors.canError = True
 
     if rcp.vl['STATUS_MSG']['RADAR_STATUS'] != 1 or rcp.vl['STATUS_MSG']['RADAR_PRE_FAULT'] != 0:
-      ret.errors.radarUnavailableTemporary = True
+      # Don't raise radarUnavailableTemporary here: on TSS-P cars the radar reports short pre-faults (often
+      # 5-15 s at highway speed) that would otherwise disengage with "TAKE CONTROL IMMEDIATELY". While the radar
+      # says it isn't ready or is about to fault, drop its points instead, so radard falls back to the camera's
+      # lead estimate (as on radar-less cars) until the radar recovers.
+      self.pts.clear()
+      ret.points = []
+      return ret
 
     for ii in sorted(updated_messages):
       if ii in self.RADAR_A_MSGS:
