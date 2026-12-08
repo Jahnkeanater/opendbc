@@ -62,7 +62,8 @@ class TestToyotaInterfaces(unittest.TestCase):
 class TestToyotaRadarInterface(unittest.TestCase):
   def test_radar_status(self):
     CP = CarInterface.get_non_essential_params(CAR.TOYOTA_RAV4H)
-    RI = RadarInterface(CP)
+    CP_SP = CarInterface.get_non_essential_params_sp(CP, CAR.TOYOTA_RAV4H)
+    RI = RadarInterface(CP, CP_SP)
     assert RI.rcp is not None
     packer = CANPacker(DBC[CP.carFingerprint][Bus.radar])
 
